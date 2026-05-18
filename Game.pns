@@ -1,0 +1,257 @@
+#include <PanelMain.h> raw
+#include "VAR_TAB.h"
+#include "DIO_TAB.h"
+Sub Panel_INITIALIZE()
+	PB10.active=0
+	Label2.caption="Result: ..."
+	if IO[IO145_CPU_Start] = on then
+		PL1.state = off
+		PL2.state = on
+		S[S10_curr_player]="CPU"
+		Label1.caption=S[S10_curr_player] + " Turn"
+		if PB1.caption="" then
+		PB1.active=1
+		end if
+		if PB2.caption="" then
+			PB2.active=1
+		end if
+		if PB3.caption="" then
+			PB3.active=1
+		end if
+		if PB4.caption="" then
+			PB4.active=1
+		end if
+		if PB5.caption="" then
+			PB5.active=1
+		end if
+		if PB6.caption="" then
+			PB6.active=1
+		end if
+		if PB7.caption="" then
+			PB7.active=1
+		end if
+		if PB8.caption="" then
+			PB8.active=1
+		end if
+		if PB9.caption="" then
+			PB9.active=1
+		end if
+		Io[IO138_round_enable]=on
+	else
+		PL1.state = on
+		PL2.state = off
+		S[S10_curr_player]="Opponent"
+		Label1.caption=S[S10_curr_player] + " Turn"
+		PB1.active=3
+		PB2.active=3
+		PB3.active=3
+		PB4.active=3
+		PB5.active=3
+		PB6.active=3
+		PB7.active=3
+		PB8.active=3
+		PB9.active=3
+	end if
+End Sub
+
+
+Sub PB1_RELEASED()
+	PB1.caption=S[S49_Player_Pawn]
+	S[S6_Pos_L_Up]=PB1.caption
+	Io[IO161_Player_Over]=on
+	delay 250
+	changeRound
+End Sub
+
+Sub PB4_RELEASED()
+	PB4.caption=S[S49_Player_Pawn]
+	S[S7_Pos_L_Md]=PB4.caption
+	Io[IO161_Player_Over]=on
+	delay 250
+	changeRound
+End Sub
+
+Sub PB7_RELEASED()
+	PB7.caption=S[S49_Player_Pawn]
+	S[S8_Pos_L_Lw]=PB7.caption
+	Io[IO161_Player_Over]=on
+	delay 250
+	changeRound
+End Sub
+
+Sub PB2_RELEASED()
+	PB2.caption=S[S49_Player_Pawn]
+	S[S3_Pos_M_Up]=PB2.caption
+	Io[IO161_Player_Over]=on
+	changeRound
+End Sub
+
+Sub PB5_RELEASED()
+	PB5.caption=S[S49_Player_Pawn]
+	S[S4_Pos_M_Md]=PB5.caption
+	Io[IO161_Player_Over]=on
+	delay 250
+	changeRound
+End Sub
+
+Sub PB8_RELEASED()
+	PB8.caption=S[S49_Player_Pawn]
+	S[S5_Pos_M_Lw]=PB8.caption
+	Io[IO161_Player_Over]=on
+	delay 250
+	changeRound
+End Sub
+
+Sub PB3_RELEASED()
+	PB3.caption=S[S49_Player_Pawn]
+	S[S0_Pos_R_Up]=PB3.caption
+	Io[IO161_Player_Over]=on
+	delay 250
+	changeRound
+End Sub
+
+Sub PB6_RELEASED()
+	PB6.caption=S[S49_Player_Pawn]
+	S[S1_Pos_R_Md]=PB6.caption
+	Io[IO161_Player_Over]=on
+	delay 250
+	changeRound
+End Sub
+
+Sub PB9_RELEASED()
+	PB9.caption=S[S49_Player_Pawn]
+	S[S2_Pos_R_Lw]=PB9.caption
+	Io[IO161_Player_Over]=on
+	delay 250
+	changeRound
+End Sub
+
+sub changeRound()
+	PB1.active=1
+	PB2.active=1
+	PB3.active=1
+	PB4.active=1
+	PB5.active=1
+	PB6.active=1
+	PB7.active=1
+	PB8.active=1
+	PB9.active=1
+
+	
+
+	if io[IO145_CPU_Start] = off then
+		PL1.state = off
+		PL2.state = on
+		S[S10_curr_player]="CPU"
+		Label1.caption=	S[S10_curr_player] + " Turn"
+		reset io[IO161_Player_Over]
+		set io[IO145_CPU_Start]
+		set Io[IO138_round_enable]
+	else
+		PL2.state = off
+		PL1.state = on
+		S[S10_curr_player]="Opponent"
+		Label1.caption=	S[S10_curr_player] + " Turn"		
+		reset io[IO145_CPU_Start]
+	end if
+
+	if PB1.caption="free" then
+		PB1.active=3
+	end if
+	if PB2.caption="free" then
+		PB2.active=3
+	end if
+	if PB3.caption="free" then
+		PB3.active=3
+	end if
+	if PB4.caption="free" then
+		PB4.active=3
+	end if
+	if PB5.caption="free" then
+		PB5.active=3
+	end if
+	if PB6.caption="free" then
+		PB6.active=3
+	end if
+	if PB7.caption="free" then
+		PB7.active=3
+	end if
+	if PB8.caption="free" then
+		PB8.active=3
+	end if
+	if PB9.caption="free" then
+		PB9.active=3
+	end if	
+end sub
+
+
+Sub PB10_CLICKED()
+	I[I90_Game_setup]=0
+	Set IO[IO150_Game_Init]
+	pagechange Main
+End Sub
+
+Sub Timer1_TIMER()
+if PL2.state=1 then
+	PB1.active=1
+	PB2.active=1
+	PB3.active=1
+	PB4.active=1
+	PB5.active=1
+	PB6.active=1
+	PB7.active=1
+	PB8.active=1
+	PB9.active=1
+	Io[IO138_round_enable]=on
+end if
+if io[IO160_CPU_Over]=on then
+	PB1.caption=S[S6_Pos_L_Up]
+	PB4.caption=S[S7_Pos_L_Md]
+	PB7.caption=S[S8_Pos_L_Lw]
+	PB2.caption=S[S3_Pos_M_Up]
+	PB5.caption=S[S4_Pos_M_Md]
+	PB8.caption=S[S5_Pos_M_Lw]
+	PB3.caption=S[S0_Pos_R_Up]
+	PB6.caption=S[S1_Pos_R_Md]
+	PB9.caption=S[S2_Pos_R_Lw]
+	reset IO[IO160_CPU_Over]
+	changeRound
+end if
+
+if S[S9_Winner]<>"" then
+		Label2.active=1
+		Label2.caption="Result: " + S[S9_Winner] + " Wins"
+		PB10.active=3
+end if
+
+End Sub
+#ifdef TP_DESIGNER
+'<<--TPDESIGNER_RESERVED-->>
+CAPTION=""
+BG=&H754E3A
+FG=&H000000
+TIMEOUT=2000
+TIMEOUTMODE=1
+RELEASEMODE=0
+PNLCCVER=232
+COLORTYPE=1
+FONTTYPE=1
+BORDERSTYLE=0
+CONTROLSORT=0
+add_widget 1,"PB1",145,33,80,70,&H000000,&HB0B0B0,0,3,1,"",16,0,0,"Segoe UI","",1,1;
+add_widget 1,"PB2",235,33,80,70,&H000000,&HB0B0B0,0,3,1,"",16,0,0,"Segoe UI","",1,1;
+add_widget 1,"PB3",325,33,80,70,&H000000,&HB0B0B0,0,3,1,"",16,0,0,"Segoe UI","",1,1;
+add_widget 1,"PB4",145,123,80,70,&H000000,&HB0B0B0,0,3,1,"",16,0,0,"Segoe UI","",1,1;
+add_widget 1,"PB5",235,123,80,70,&H000000,&HB0B0B0,0,3,1,"",16,0,0,"Segoe UI","",1,1;
+add_widget 1,"PB6",325,123,80,70,&H000000,&HB0B0B0,0,3,1,"",16,0,0,"Segoe UI","",1,1;
+add_widget 1,"PB7",145,213,80,70,&H000000,&HB0B0B0,0,3,1,"",16,0,0,"Segoe UI","",1,1;
+add_widget 1,"PB8",235,213,80,70,&H000000,&HB0B0B0,0,3,1,"",16,0,0,"Segoe UI","",1,1;
+add_widget 1,"PB9",325,213,80,70,&H000000,&HB0B0B0,0,3,1,"",16,0,0,"Segoe UI","",1,1;
+add_widget 3,"PL1",490,10,50,50,&H00FF00,&H000000,0,1,2,"P",16,0,1,"Segoe UI";
+add_widget 15,"Timer1",20,20,0,1,1000;
+add_widget 2,"Label1",470,70,150,60,&H000000,&HB0B0B0,0,1,0,"",16,0,"Segoe UI","",1,1;
+add_widget 3,"PL2",560,10,50,50,&H00FF00,&H000000,0,1,2,"R",16,0,1,"Segoe UI";
+add_widget 1,"PB10",470,297,150,60,&H000000,&HB0B0B0,0,3,1,"Rematch",16,0,0,"Segoe UI","",1,1;
+add_widget 2,"Label2",150,303,250,50,&H000000,&HB0B0B0,0,1,0,"",16,0,"Segoe UI","",1,1;
+'<<--TPDESIGNER_RESERVED-->>
+#endif

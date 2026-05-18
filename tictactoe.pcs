@@ -1,0 +1,36 @@
+'!TITLE "Robot program"
+#Include "Variant.h"
+#include "MinMax.pcs"
+Sub Main
+dim game_field as variant
+dim flag_cpu_done as integer
+dim flag_player_done as integer
+#include "VAR_TAB.h"
+#include "DIO_TAB.h"
+
+do	
+	Select case S[S10_curr_player]
+		case "CPU"
+			wait io[IO138_round_enable]=on
+			game_field=array(S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8])
+			reset io[IO138_round_enable]
+			findbestMove game_field, S[S48_CPU_Pawn], I[I0_Round_Count]
+			game_field=array(S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8])
+			S[S9_Winner]= GameEnd(game_field, S[S48_CPU_Pawn])
+			io[IO160_CPU_Over]=on
+			flag_cpu_done=1
+			S[S10_curr_player]=""
+		case "Opponent"
+			S[S10_curr_player]=""
+			wait io[IO161_Player_Over]=on
+			game_field=array(S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8])
+			S[S9_Winner]= GameEnd(game_field, S[S48_CPU_Pawn])
+			flag_player_done=1
+	end select
+	if flag_cpu_done =1 and flag_player_done=1 then
+		I[I0_Round_Count]=I[I0_Round_Count]+1
+		flag_player_done=0
+		flag_cpu_done=0
+	end if
+loop until I[I0_Round_Count]=6 or S[S9_Winner]<>""
+End Sub

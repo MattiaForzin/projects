@@ -1,0 +1,25 @@
+'!TITLE "Robot program"
+#include "VAR_TAB.h"
+#include "DIO_TAB.h"
+Sub Main
+do	
+	if io[IO145_CPU_Start]=on and I[I90_Game_setup]= 1 then
+		S[S49_Player_Pawn]="X"
+	elseif io[IO145_CPU_Start]=on and I[I90_Game_setup]= 2 then
+		S[S49_Player_Pawn]="O"
+	elseif io[IO145_CPU_Start]=off and I[I90_Game_setup]= 3 then
+		S[S49_Player_Pawn]="X"
+	elseif io[IO145_CPU_Start]=off and I[I90_Game_setup]= 4 then
+		S[S49_Player_Pawn]="O"
+	end if
+
+	if IO[IO150_Game_Init]=on then
+		io[IO150_Game_Init]=off
+		kill tictactoe
+		run init
+	end if
+	
+	delay 50
+loop	
+	
+End Sub

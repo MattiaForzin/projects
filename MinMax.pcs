@@ -1,0 +1,195 @@
+'!TITLE "Robot program"
+#Include "Variant.h"
+#include "VAR_TAB.h"
+#include "DIO_TAB.h"
+sub findbestMove(field as variant, game_pawn_cpu as string, game_round as integer)
+	Dim bestMove as variant
+	Dim bestVal as integer
+	dim moveVal as integer
+	dim Best_idx as integer
+	dim corner as integer
+	bestVal = - 1000
+	bestMove=array("free","free","free","free","free","free","free","free","free")
+	
+	
+	if S[S9_Winner]="" then
+		if field(4)="free" then 'Make hard first move
+			bestMove(4) = game_pawn_cpu
+			S[S4_Pos_M_Md]=bestMove(4)
+		else
+		for counter2% = 0 to 8
+			if field(counter2) = "free" then
+				field(counter2) = game_pawn_cpu
+				if game_round=1  or game_round=5 then
+					bestMove(counter2) = game_pawn_cpu
+					S[counter2]=bestMove(counter2)
+					exit for
+				end if
+				moveVal = MiniMax(field, 0, 0, game_pawn_cpu)
+				field(counter2) = "free"
+				if moveVal > bestVal and moveVal>=0 then
+					bestMove(counter2) = game_pawn_cpu
+					bestVal = moveVal
+					S[counter2]=bestMove(counter2)
+					exit for
+				end if
+			end if
+		next
+		end if
+	else
+		S[S9_Winner]= S[S9_Winner] + " Wins"
+	end if
+	
+end sub
+
+Function MiniMax(board as variant, depth as integer, isMax as integer, cpu_pawn as string) as integer
+	dim act_score as integer
+	dim bestMin as integer
+	dim bestMax as integer
+	dim newbest_max as integer
+	dim newbest_min as integer
+	dim isMaxnew as integer
+	dim player_pawn as string
+	dim tmp_rtn as integer
+	act_score = score(board,cpu_pawn)
+	
+	if cpu_pawn = "X" then player_pawn = "O"
+	if cpu_pawn = "O" then player_pawn = "X"
+
+	if abs(act_score) = 10 then 
+		MiniMax = act_score	
+	elseif isMoveLeft(board) <> 1 then 
+		MiniMax = 0
+	else
+		select case isMax
+			case 1
+				bestMax = -1000
+				for cont_board_max% = 0 to 8
+					if board(cont_board_max) = "free" then
+						board(cont_board_max) = cpu_pawn
+						isMaxnew = change(isMax)
+						newbest_max = MiniMax(board, depth + 1, isMaxnew, cpu_pawn)
+						bestMax= max(newbest_max, bestMax)
+						board(cont_board_max) = "free"
+					end if
+				next
+				MiniMax=bestMax
+			case 0
+				bestMin = 1000
+				for cont_board_min% = 0 to 8
+					if board(cont_board_min) = "free" then
+						board(cont_board_min) = player_pawn
+						isMaxnew = change(isMax)
+						newbest_min = MiniMax(board, depth + 1, isMaxnew, cpu_pawn)
+						bestMin= min(newbest_min, bestMin)
+						board(cont_board_min) = "free"
+					end if
+				next
+				MiniMax=bestMin
+		end select
+	end if
+End Function
+
+Function change(value as integer) as integer
+	if value = 0 then
+		change = 1
+	else
+		change = 0
+	end if
+end Function
+
+Function isMoveLeft(setup as variant) as integer
+	for setup_counter% = 0 to 8
+		if setup(setup_counter) = "free" then
+		 isMoveLeft = 1 
+		 exit for
+		 end if
+	next
+end Function
+
+Function score(strings_game as variant, pawn_cpu as string) as integer
+	Dim game_table as variant
+	dim winning_conf as variant
+	dim first_row as variant
+	dim second_row as variant
+	dim third_row as variant
+	dim first_col as variant
+	dim second_col as variant
+	dim third_col as variant
+	dim first_diag as variant
+	dim second_diag as variant
+	Dim tmp as variant
+	Dim pawn_player as string
+
+	if pawn_cpu = "X" then pawn_player = "O"
+	if pawn_cpu = "O" then pawn_player = "X"
+
+	game_table = CreateMultiArray(VT_BSTR, 3, 3)
+	'we build a matrix with string values using the sub update:
+	'   ###  6  |  3  | 0  ###
+	'   ###----------------###
+	'   ###  7  |  4  | 1  ###
+	'   ###----------------###
+	'   ###  8  |  5  | 2  ###
+	game_table(0, 0) = strings_game(6)
+	game_table(0, 1) = strings_game(3)
+	game_table(0, 2) = strings_game(0)
+	game_table(1, 0) = strings_game(7)
+	game_table(1, 1) = strings_game(4)
+	game_table(1, 2) = strings_game(1)
+	game_table(2, 0) = strings_game(8)
+	game_table(2, 1) = strings_game(5)
+	game_table(2, 2) = strings_game(2)
+	
+	'for cc% = 0 to 8
+	'	S[20 + cc] = strings_game(cc)
+	'next
+	
+	first_row = array(game_table(0, 0), game_table(0, 1), game_table(0, 2))
+	second_row = array(game_table(1, 0), game_table(1, 1), game_table(1, 2))
+	third_row = array(game_table(2, 0), game_table(2, 1), game_table(2, 2))
+	first_col = array(game_table(0, 0), game_table(1, 0), game_table(2, 0))
+	second_col = array(game_table(0, 1), game_table(1, 1), game_table(2, 1))
+	third_col = array(game_table(0, 2), game_table(1, 2), game_table(2, 2))
+	first_diag = array(game_table(0, 0), game_table(1, 1), game_table(2, 2))
+	second_diag = array(game_table(2, 0), game_table(1, 1), game_table(0, 2))
+	winning_conf = array(first_row, second_row, third_row, first_col, second_col, third_col, first_diag, second_diag)
+	dim tmp_score as integer
+	'the following algorithm checks each conf each time we call the sub
+	For aa% = 0 to 7
+		'tmp will be one of the possible winning_conf for each value of the wc_counter
+		tmp = winning_conf(aa)
+		if (tmp(0) = tmp(1)) and (tmp(0) = tmp(2)) then
+			if tmp(0) = pawn_cpu then
+				tmp_score = 10
+				exit for
+			elseif tmp(0) = pawn_player then
+				tmp_score = -10
+				exit for
+			end if
+		else
+			tmp_score = 0
+		end if
+	next
+	score=tmp_score
+End Function
+
+function GameEnd(actField as variant, cpu as string) as string
+	dim game_score as integer
+	dim player as string
+	game_score=score(actField, cpu)
+
+	if cpu = "X" then player = "O"
+	if cpu = "O" then player = "X"
+
+	if game_score = 10 then 
+		GameEnd = cpu
+	elseif game_score = -10 then
+		GameEnd = player
+	elseif game_score = 0 then 
+		if isMoveLeft(actField)<>1 then
+			GameEnd = "Nobody"
+		end if
+	end if
+End function
+

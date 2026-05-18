@@ -1,0 +1,15 @@
+'!TITLE "Robot program"
+#include "VAR_TAB.h"
+#include "DIO_TAB.h"
+Sub Main
+	for re_idx%=0 to 8
+		S[re_idx]="free"
+	next
+	I[I90_Game_setup]=0
+	io[IO150_Game_Init]=off
+	io[IO138_round_enable]=off	
+	I[I0_Round_Count]=1
+	S[S48_CPU_Pawn]=""
+	S[S9_Winner]=""
+	S[S10_curr_player]=""
+End Sub

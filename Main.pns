@@ -1,0 +1,112 @@
+#include <PanelMain.h> raw
+#include "VAR_TAB.h"
+#include "DIO_TAB.h"
+Sub Panel_INITIALIZE()
+run TSR1
+run init
+set io[IO150_Game_Init]
+	CB1.state=0
+	CB2.state=0
+	CB3.state=0
+	CB4.state=0
+	IPB1.state=0
+	CB1.active=3
+	CB2.active=3
+	CB3.active=3
+	CB4.active=3
+	IPB1.active=3
+	PB1.active=0
+End Sub
+
+Sub CB1_CLICKED()
+	CB1.state=1
+	CB2.active=1
+	IPB1.state=1
+End Sub
+
+Sub CB2_CLICKED()
+	CB2.state=1
+	CB1.active=1
+	IPB1.state=1
+End Sub
+
+Sub CB3_CLICKED()
+	CB3.state=1
+	CB4.active=1
+	IPB1.state=1
+End Sub
+
+Sub CB4_CLICKED()
+	CB4.state=1
+	CB3.active=1
+	IPB1.state=1
+End Sub
+
+Sub IPB1_CLICKED()
+	IPB1.state=0
+	CB1.state=0
+	CB2.state=0
+	CB3.state=0
+	CB4.state=0
+	CB1.active=3
+	CB2.active=3
+	CB3.active=3
+	CB4.active=3
+	PB1.active=0
+	I[I90_Game_setup]=0
+End Sub
+
+Sub PB1_CLICKED()
+	if CB1.state=1 and CB3.state=1 then
+		I[I90_Game_setup]=1
+		Set io[IO145_CPU_Start]
+		S[S48_CPU_Pawn]="O"
+	elseif CB1.state=1 and CB4.state=1 then
+		I[I90_Game_setup]=2
+		Set io[IO145_CPU_Start]
+		S[S48_CPU_Pawn]="X"
+	elseif CB2.state=1 and CB3.state=1 then
+		I[I90_Game_setup]=3
+		reSet io[IO145_CPU_Start]
+		S[S48_CPU_Pawn]="O"
+	elseif CB2.state=1 and CB4.state=1 then
+		I[I90_Game_setup]=4
+		reSet io[IO145_CPU_Start]
+		S[S48_CPU_Pawn]="X"
+	end if
+run tictactoe
+Pagechange Game
+End Sub
+
+Sub Timer1_TIMER()
+	if CB1.active = 1 or CB2.active = 1 then
+		if CB3.active =1 or CB4.active=1 then
+			PB1.active=3
+		end if
+	end if
+End Sub
+
+#ifdef TP_DESIGNER
+'<<--TPDESIGNER_RESERVED-->>
+CAPTION=""
+BG=&H754E3A
+FG=&H000000
+TIMEOUT=2000
+TIMEOUTMODE=1
+RELEASEMODE=0
+PNLCCVER=232
+COLORTYPE=1
+FONTTYPE=1
+BORDERSTYLE=0
+CONTROLSORT=0
+add_widget 10,"CB1",120,100,160,50,&H000000,&HB0B0B0,0,3,0,"CPU starts",16,0,0,"Segoe UI";
+add_widget 10,"CB2",310,100,160,50,&H000000,&HB0B0B0,0,3,0,"Player starts",16,0,0,"Segoe UI";
+add_widget 10,"CB3",123,218,160,50,&H000000,&HB0B0B0,0,3,0,"Cross",16,0,0,"Segoe UI";
+add_widget 10,"CB4",313,218,160,50,&H000000,&HB0B0B0,0,3,0,"Circle",16,0,0,"Segoe UI";
+add_widget 2,"Label1",90,40,400,40,&H000000,&HB0B0B0,0,1,0,"Select the first player",16,0,"Segoe UI","",1,1;
+add_widget 2,"Label2",90,170,400,40,&H000000,&HB0B0B0,0,1,0,"Select the Pawn you want to play with",16,0,"Segoe UI","",1,1;
+add_widget 17,"IPB1",500,280,110,70,&H00FF00,&H000000,0,3,1,"I changed \nIdea",12,0,1,"Segoe UI";
+add_widget 1,"PB1",200,290,200,60,&H000000,&H0000FF,0,3,1,"Play",16,0,0,"Segoe UI","",1,1;
+add_widget 15,"Timer1",20,10,0,1,1000;
+'<<--TPDESIGNER_RESERVED-->>
+#endif
