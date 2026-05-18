@@ -16,3 +16,6 @@ Game.pns:
 The 2 header files contain the variable Macro name used in the other programs.
 
 To simulate it, it is enough to run the file tictactoe.pcs
+
+If the user has VRC installed can launch the project directly from there. 
+It is then enough to change in automode and launch the panel.
