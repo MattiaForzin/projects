@@ -5,8 +5,11 @@ It contains the code to import inside a WincapsIII project.
 It does provide an HMI with 2 pages (Main.pns and Game.pns) to play the game.
 
 Main.pns:
+
 <img width="609" height="349" alt="image" src="https://github.com/user-attachments/assets/00e2f164-0cc7-4979-a6a3-42f9ea8f1a52" />
+
 Game.pns:
+
 <img width="607" height="355" alt="image" src="https://github.com/user-attachments/assets/20ea45de-7b77-4264-b179-70073d8fa1bb" />
 
 
